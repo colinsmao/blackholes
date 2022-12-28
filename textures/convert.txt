@@ -1,0 +1,2 @@
+convert equirectangular panorama (2:1 lat/long) to cubemap:
+https://jaxry.github.io/panorama-to-cubemap/

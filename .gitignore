@@ -1,0 +1,6 @@
+.DS_Store
+.idea/
+cmake-build-debug/
+glad/
+glfw-3.3.7.bin.MACOS/
+includes/
