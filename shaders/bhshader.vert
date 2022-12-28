@@ -9,6 +9,7 @@ uniform float observer_distance;
 
 out vec2 rPos;
 out vec2 xPos;
+out vec3 direction;
 out vec3 vColor;
 
 const float PI = 3.1415926535;
@@ -18,8 +19,16 @@ void main() {
     // rPos.x = observer_distance * tan(aPos.x) * vertical_fov / 2 / PI;
     // rPos.y = aPos.y;
     // xPos = rPos.x * scale * vec2(cos(rPos.y), sin(rPos.y));
-    xPos.x = aPos[0] * cos(aPos[1]) / vertical_fov / aspect_ratio;
-    xPos.y = aPos[0] * sin(aPos[1]) / vertical_fov;
+
+    // tan(vertical_fov / 2) = x_max / observer_distance;
+    // x_max = observer_distance * tan(vertical_fov / 2)
+
+    xPos.x = aPos[0] * cos(aPos[1]) / observer_distance / tan(vertical_fov / 2) / aspect_ratio;
+    xPos.y = aPos[0] * sin(aPos[1]) / observer_distance / tan(vertical_fov / 2);
+
+    direction.x = aPos[0] * cos(aPos[1]);
+    direction.y = aPos[0] * sin(aPos[1]);
+    direction.z = observer_distance;
 
     gl_Position = vec4(xPos, 0, 1);
     vColor = aCol;

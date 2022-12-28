@@ -20,9 +20,9 @@ void processInput(GLFWwindow *window);
 constexpr float PI = 3.141592653589793;
 
 // settings
-constexpr unsigned int SCR_WIDTH = 800;
+constexpr unsigned int SCR_WIDTH = 900;
 constexpr unsigned int SCR_HEIGHT = 600;
-constexpr float VERTICAL_FOV = 1.0f * PI;
+constexpr float VERTICAL_FOV = 0.5f * PI;
 
 void make_radial_mesh(std::vector<float> &pts, std::vector<unsigned short> &idx, unsigned short n= 32,
                       float r_min= 1.0f, float r_max= 6.0f, float r_step= 0.2f, float r_scale= 1.0f) {
@@ -209,8 +209,8 @@ int main() {
     std::vector<float> vertices;
     std::vector<unsigned short> indices;
     // n*r_step should be ~2pi, e.g. n=64, r_step=0.1
-    make_radial_mesh(vertices, indices, 32, 1.0, 5.5, 0.2f);
-    // make_radial_mesh(vertices, indices, 6, 1.0f, 20.0f, 1.0f, 0.1f);
+    // make_radial_mesh(vertices, indices, 32, 1.0, 5.5, 0.2f);
+    make_radial_mesh(vertices, indices, 6, 1.0f, 40.0f, 1.0f, 1.0f);
     std::cout << vertices.size() << " " << indices.size() << std::endl;
     // std::copy(vertices.begin(), vertices.end(), std::ostream_iterator<float>(std::cout, " "));
     std::vector<float> colors(indices.size(), 0.0f);
@@ -283,7 +283,7 @@ int main() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     // Wire frame mode
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     // render loop
     while (!glfwWindowShouldClose(window)) {
         // input

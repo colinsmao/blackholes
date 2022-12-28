@@ -9,13 +9,15 @@ uniform samplerCube skybox;
 
 in vec2 rPos;
 in vec2 xPos;
+in vec3 direction;
 in vec3 vColor;
 
 const float PI = 3.1415926535;
 const vec2 bgscale = vec2(2, 1);
 
 void main() {
-    FragColor = texture(skybox, vec3(xPos, 1));
+    // FragColor = texture(skybox, vec3(xPos, 1));
+    FragColor = texture(skybox, direction);
     /*
     vec2 center = vec2(0.2, 0.5);
     vec2 aspect = vec2(aspect_ratio, 1);
