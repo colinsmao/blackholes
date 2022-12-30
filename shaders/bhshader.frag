@@ -17,7 +17,12 @@ const vec2 bgscale = vec2(2, 1);
 
 void main() {
     // FragColor = texture(skybox, vec3(xPos, 1));
-    FragColor = texture(skybox, direction);
+    if (vColor.z == 1) {
+        FragColor = vec4(0, 0, 0, 1);
+    } else {
+        FragColor = texture(skybox, direction);
+    }
+    // FragColor = vec4(vColor, 1);
     /*
     vec2 center = vec2(0.2, 0.5);
     vec2 aspect = vec2(aspect_ratio, 1);
