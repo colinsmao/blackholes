@@ -43,10 +43,10 @@ void make_radial_mesh(std::vector<float> &pts, std::vector<unsigned short> &idx,
         if (n0 == n1) {
             offset += PI / n1;  // offset the next ring if n's are the same
         }
-        for (unsigned short p = 0; p < n1; p++) {  // generate the ring by incrementing theta
-            float t = 2 * PI * p / n1 + offset;   // theta
-            // while (t >= 2 * PI) { t -= 2 * PI; }
-            pts.insert(pts.end(), {r * r_scale, t});
+        for (unsigned short p = 0; p < n1; p++) {  // generate the ring by incrementing gamma
+            float g = 2 * PI * p / n1 + offset;    // gamma
+            // while (g >= 2 * PI) { g -= 2 * PI; }
+            pts.insert(pts.end(), {r * r_scale, g});
 
             if (i0 == 0) {  // inner ring
                 if (p != 0) {
@@ -210,13 +210,17 @@ int main() {
     std::vector<unsigned short> indices;
     // n*r_step should be ~2pi, e.g. n=64, r_step=0.1
     // make_radial_mesh(vertices, indices, 32, 1.0, 5.5, 0.2f);
-    make_radial_mesh(vertices, indices, 6, 1.0f, 40.0f, 1.0f, 1.0f);
-    std::cout << vertices.size() << " " << indices.size() << std::endl;
+    make_radial_mesh(vertices, indices, 6, 1.0f, 45.0f, 1.0f, (PI / 180.0f));
+    std::cout << vertices.size() << " " << vertices.size() * 3 << " " << indices.size() << std::endl;
+    for (int i = 0; i < 10; i++) {
+        std::cout << vertices[i] << " ";
+    }
     // std::copy(vertices.begin(), vertices.end(), std::ostream_iterator<float>(std::cout, " "));
-    std::vector<float> colors(indices.size(), 0.0f);
+    std::vector<float> colors(vertices.size() / 2 * 3, 0.0f);
     for (int i = 0; i < colors.size() / 3; i++) {
         // colors[i * 3] = 0.5f - vertices[i * 2] / 6;
-        colors[i * 3] = 1;
+        colors[i * 3] = vertices[i * 2];
+        colors[i * 3 + 1] = vertices[i * 2 + 1];
     }
 
 //    vertices.clear();
@@ -264,7 +268,7 @@ int main() {
 
     // Color data in buffer
     glBindBuffer(GL_ARRAY_BUFFER, CBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * colors.size(), &colors[0], GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * colors.size(), &colors[0], GL_STATIC_DRAW);  // GL_DYNAMIC_DRAW
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
     glEnableVertexAttribArray(1);
 
@@ -283,7 +287,7 @@ int main() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     // Wire frame mode
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     // render loop
     while (!glfwWindowShouldClose(window)) {
         // input
