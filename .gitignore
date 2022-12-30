@@ -3,4 +3,5 @@
 cmake-build-debug/
 glad/
 glfw-3.3.7.bin.MACOS/
+gsl-2.7.1/
 includes/

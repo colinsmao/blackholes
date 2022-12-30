@@ -22,8 +22,11 @@ void processInput(GLFWwindow *window);
 // settings
 constexpr unsigned int SCR_WIDTH = 900;
 constexpr unsigned int SCR_HEIGHT = 600;
-constexpr float VERTICAL_FOV = 0.5f * PI;
+constexpr float VERTICAL_FOV = 0.3f * PI;
 constexpr float OBSERVER_DIST = 40.0f;
+constexpr float DISK_INNER = 3;
+constexpr float DISK_OUTER = 13;
+constexpr float DISK_DELTA = PI / 2 - 0.08;
 
 void RK4(float& x, float& v, const std::function<float (float)>& f, const float h2) {
     // single RK4 step, with time independent function f
@@ -37,25 +40,8 @@ void RK4(float& x, float& v, const std::function<float (float)>& f, const float 
 
 float spherical_acc(float u) { return 1.5f * u * u - u; }
 
-int trace(float& phi, const float u0, const float b, const float h2 = 0.005, const float phi_max = 4*PI) {
-    if (b == 0) return -1;
-    float u = u0;
-    float v = 1/b;
-    while (phi < phi_max) {
-        RK4(u, v, spherical_acc, h2);
-        phi += 2 * h2;
-        // std::cout << u << " ";
-        if (u > 1) {
-            return 1;
-        }
-        if (u < 0) {
-            return 2;
-        }
-    }
-    return 0;
-}
-
 std::pair<float, float> intersection_angle(float gamma, float delta) {
+    gamma -= PI / 2;
     float sg = std::sinf(gamma);
     float sd = std::sinf(delta);
     float norm = std::sqrtf(1.0f - std::powf(sg * sd, 2));
@@ -65,7 +51,33 @@ std::pair<float, float> intersection_angle(float gamma, float delta) {
     return std::make_pair(phi, theta);
 }
 
+int trace(float& phi, const float u0, const float b, const float h2 = 0.005, const float phi_max = 4*PI,
+          float int_phi = 0, float disk_min = DISK_INNER, float disk_max = DISK_OUTER) {
+    if (b == 0) return -1;  // direct impact
+    float u = u0;
+    float v = 1/b;
+    float disk_u_max = 1 / disk_min;
+    float disk_u_min = 1 / disk_max;
+    int_phi -= PI;
+    while (phi < phi_max) {
+        float u0 = u;
+        RK4(u, v, spherical_acc, h2);
+        phi += 2 * h2;
+
+        while (phi - int_phi >= PI) int_phi += PI;
+        if ((int_phi <= phi) && (phi < int_phi + 2 * h2)) {
+            if ((disk_u_min <= u) && (u <= disk_u_max)) return 3;  // intersected disk
+            // if ((u0 < disk_u_min) && (u > disk_u_max)) return 3;
+            // if ((u < disk_u_min) && (u0 > disk_u_max)) return 3;
+        }
+        if (u > 1) return 1;  // reached event horizon
+        if (u < 0) return 2;  // reached infinity
+    }
+    return 0;  // reached integration limit
+}
+
 int main() {
+    /*
     std::vector<float> bs = {0.5, 1, 2.5, 2.59, 2.6, 2.61, 2.65, 3};
     for (auto b : bs) {
         std::cout << "----" << std::endl << b << std::endl;
@@ -87,6 +99,7 @@ int main() {
         }
         std::cout << "(" << s << ") " << phi << " " << phi/2/PI << std::endl;
     }
+    */
 
     // glfw: initialize and configure
     // ------------------------------
@@ -120,31 +133,11 @@ int main() {
     // build and compile our shader program
     ResourceManager::LoadShader("shaders/bhshader.vert", "shaders/bhshader.frag", nullptr, "bhshader");
 
-    // set up vertex data (and buffer(s)) and configure vertex attributes
-    // ------------------------------------------------------------------
-//    float vertices[] = {
-//            // positions        // colors
-//            -0.5f, +0.5f, 0.0f, 0.0f, 0.0f, 1.0f,  // top left
-//            +0.5f, +0.5f, 0.0f, 0.0f, 0.0f, 1.0f,  // top right
-//            +0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom right
-//            -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f   // bottom left
-//    };
-    std::vector<float> vertices2 = {
-            1, 0,
-            1, PI/2,
-            1, PI,
-            1, 3*PI/2
-    };
-    std::vector<unsigned short> indices2 = {
-            0, 1, 3,   // first triangle
-            1, 2, 3    // second triangle
-    };
-
     std::vector<float> vertices;
     std::vector<unsigned short> indices;
     // n*r_step should be ~2pi, e.g. n=64, r_step=0.1
-    // make_radial_mesh(vertices, indices, 32, 1.0, 5.5, 0.2f);
-    make_radial_mesh_radius(vertices, indices, 64, 1.0f, 140.0f, 0.1f, (PI / 360.0f));
+    make_radial_mesh_area(vertices, indices, 6, 1.0, 90.0f, 1.0f, (PI / 2 / 360));
+    // make_radial_mesh_radius(vertices, indices, 64, 1.0f, 10.0f, 0.1f, std::asinf(1 / OBSERVER_DIST));
     std::cout << vertices.size() << " " << vertices.size() * 3 << " " << indices.size() << std::endl;
     for (int i = 0; i < 10; i++) {
         std::cout << vertices[i] << " ";
@@ -156,20 +149,18 @@ int main() {
         // colors[i * 3    ] = vertices[i * 2    ];
         float phi = - vertices[i * 2];  // alpha
         float b = OBSERVER_DIST * std::sinf(vertices[i * 2]);
-        int s = trace(phi, 0, b, 0.01);
+        auto [int_phi, _] = intersection_angle(vertices[i * 2 + 1], DISK_DELTA);
+        int s = trace(phi, 0, b, 0.01, 4 * PI, int_phi);
         colors[i * 3] = phi;
-        if (s != 2) {
+        if (s == 3) {  // reached disk
+            colors[i * 3 + 2] = 2;
+        } else if (s == 1 || s == -1) {  // reached event horizon
             colors[i * 3 + 2] = 1;
         }
         // colors[i * 3] = vertices[i * 2] - 2 / b;
 
         colors[i * 3 + 1] = vertices[i * 2 + 1];  // gamma is still the same
     }
-
-//    vertices.clear();
-//    vertices = {3, PI/4, 3, 3*PI/4, 3, 5*PI/4, 3, 7*PI/4};
-//    indices.clear();
-//    indices = {0, 1, 3, 1, 2, 3};
 
     ResourceManager::GetShader("bhshader").Use();
     glm::vec2 scale = glm::vec2(SCR_HEIGHT, SCR_WIDTH) / (float) SCR_WIDTH;
@@ -215,22 +206,11 @@ int main() {
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
     glEnableVertexAttribArray(1);
 
-//    // position attribute
-//    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *) 0);
-//    glEnableVertexAttribArray(0);
-//    // color attribute
-//    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *) (3 * sizeof(float)));
-//    glEnableVertexAttribArray(1);
-
-    // You can unbind the VAO afterwards so other VAO calls won't accidentally modify this VAO, but this rarely happens. Modifying other
-    // VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
-    // glBindVertexArray(0);
-
     // Enable blending
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     // Wire frame mode
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     // render loop
     while (!glfwWindowShouldClose(window)) {
         // input
