@@ -22,7 +22,7 @@ void main() {
     } else {
         FragColor = texture(skybox, direction);
     }
-    // FragColor = vec4(vColor, 1);
+    // FragColor = vec4(1, 0, 0, 1);
     /*
     vec2 center = vec2(0.2, 0.5);
     vec2 aspect = vec2(aspect_ratio, 1);
