@@ -16,7 +16,7 @@ include_directories(${PROJECT_SOURCE_DIR}/glad/include)
 include_directories(/opt/homebrew/include)
 link_directories(/opt/homebrew/lib)
 
-add_executable(blackholes main.cpp utils.h)
+add_executable(blackholes main.cpp utils.h camera.h)
 add_subdirectory(${PROJECT_SOURCE_DIR}/render)
 
 # link_directories(${PROJECT_SOURCE_DIR}/glfw-3.3.7.bin.MACOS/lib-arm64)
