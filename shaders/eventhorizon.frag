@@ -8,7 +8,7 @@ in vec2 TexCoords;
 void main() {
     if (dot(TexCoords, TexCoords) <= 1) {
         // FragColor = texture(texture1, TexCoords);
-        FragColor = vec4(0.5, 0, 0, 1);
+        FragColor = vec4(0, 0, 0.5, 1);
     } else {
         FragColor = vec4(0, 0, 0, 0);
     }

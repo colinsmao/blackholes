@@ -31,7 +31,7 @@ constexpr float DISK_OUTER = 13;
 constexpr float DISK_DELTA = PI / 2 - 0.08;
 
 // camera
-Camera camera(glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 1.0f, 0.0f), 90.0);
+Camera camera(glm::vec3(0.0f, 5.0f, -OBSERVER_DIST), glm::vec3(0.0f, 1.0f, 0.0f), 90.0);
 float lastX = (float)SCR_WIDTH / 2.0;
 float lastY = (float)SCR_HEIGHT / 2.0;
 bool firstMouse = true;
@@ -372,16 +372,16 @@ int main() {
         // draw scene components with transparency
 
         // event horizon
-        ResourceManager::GetShader("eventhorizon").Use();
-        ResourceManager::GetShader("eventhorizon").SetMatrix4("view", view);
-        ResourceManager::GetShader("eventhorizon").SetMatrix4("projection", projection);
-        ResourceManager::GetShader("eventhorizon").SetFloat("radius", 1.0f);
-        ResourceManager::GetShader("eventhorizon").SetVector3f("origin", 0.0f, 0.0f, 0.0f);
-        ResourceManager::GetShader("eventhorizon").SetVector3f("cameraPos", camera.Position);
-        ResourceManager::GetShader("eventhorizon").SetVector3f("cameraUp", camera.Up);
-        glBindVertexArray(eventhorizonVAO);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
+//        ResourceManager::GetShader("eventhorizon").Use();
+//        ResourceManager::GetShader("eventhorizon").SetMatrix4("view", view);
+//        ResourceManager::GetShader("eventhorizon").SetMatrix4("projection", projection);
+//        ResourceManager::GetShader("eventhorizon").SetFloat("radius", 1.0f);
+//        ResourceManager::GetShader("eventhorizon").SetVector3f("origin", 0.0f, 0.0f, 0.0f);
+//        ResourceManager::GetShader("eventhorizon").SetVector3f("cameraPos", camera.Position);
+//        ResourceManager::GetShader("eventhorizon").SetVector3f("cameraUp", camera.Up);
+//        glBindVertexArray(eventhorizonVAO);
+//        glDrawArrays(GL_TRIANGLES, 0, 6);
+//        glBindVertexArray(0);
 
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------

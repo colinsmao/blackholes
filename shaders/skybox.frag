@@ -13,46 +13,40 @@ float sphereSDF(vec3 samplePoint, vec3 sphereCenter, float sphereRadius) {
     return length(samplePoint - sphereCenter) - sphereRadius;
 }
 
-vec3 rayDirection(float fieldOfView, vec2 size, vec2 fragCoord) {
-    vec2 xy = fragCoord - size / 2.0;
-    float z = size.y / tan(fieldOfView / 2.0);
-    return normalize(vec3(xy, -z));
+vec3 accel(float hsquared, vec3 pos) {
+    return -1.5 * hsquared / pow(length(pos), 5) * pos;
 }
 
 void main() {
-    // vec3 dir = rayDirection(fov, scrSize, gl_FragCoord.xy);
-    vec3 dir = normalize(TexCoords);
-    const float maxDst = 100.0;  // Maximum raymarching distance
-
     // Start at the beginning of the ray, which is the camera
-    float dst = 0.0;
-    vec3 samplePoint = cameraPos;
-    for (int i = 0; i < 64; i++) {  // Maximum of 64 steps
-        // For two spheres, use the minimum distance since it will hit that sphere first
-        float step1 = sphereSDF(samplePoint, vec3(-2.0, 0.0, 0.0), 0.5);
-        float step2 = sphereSDF(samplePoint, vec3(2.0, 0.0, 0.0), 0.3);
-        float step = min(step1, step2);
-
-        // If the sample point is inside (or very close to) the sphere
-        if (step < 0.001) {
-            // Color the spheres differently
-            if (step == step1) {
-                FragColor = vec4(0.0, 0.5, 0.0, 1.0);
-            } else {
-                FragColor = vec4(0.0, 0.0, 0.5, 1.0);
-            }
+    vec3 x = cameraPos;
+    vec3 v = normalize(TexCoords);
+    vec3 a = vec3(0.0);
+    vec3 hvec = cross(x, v);
+    float hsquared = dot(hvec, hvec);
+    for (int i = 0; i < 256; i++) {
+        float r = length(x);
+        if (r < 1.0f) {
+            FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+            return;
+        } else if (r > 100 && dot(x, v) > 0) {
+            FragColor = texture(skybox, v);
             return;
         }
 
-        // March along the ray
-        samplePoint += dir * step;
-        dst += step;
-
-        // If we have raymarched for too far, assume no intersection, return skybox color
-        if (dst > maxDst) {
-            FragColor = texture(skybox, TexCoords);
-            return;
-        }
+        float h = r / 16;
+        float h2=h/2;
+        a = accel(hsquared, x);
+        vec3 q1 = v + h2*a;
+        vec3 k1 = accel(hsquared, x+h2*v);
+        vec3 q2 = v + h2*k1;
+        vec3 k2 = accel(hsquared, x+h2*q1);
+        vec3 q3 = v + h*k2;
+        vec3 k3 = accel(hsquared, x+h*q2);
+        float h6 = h/6;
+        // t = t + h;
+        x = x + h*(v+h6*(a+k1+k2));
+        v = v + h6*(a+2*k1+2*k2+k3);
     }
 
     FragColor = vec4(1.0, 0.0, 1.0, 1.0);  // Color if failed to terminate
