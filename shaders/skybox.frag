@@ -24,6 +24,7 @@ void main() {
     vec3 a = vec3(0.0);
     vec3 hvec = cross(x, v);
     float hsquared = dot(hvec, hvec);
+    bool sign = x.y > 0;
     for (int i = 0; i < 256; i++) {
         float r = length(x);
         if (r < 1.0f) {
@@ -32,6 +33,12 @@ void main() {
         } else if (r > 100 && dot(x, v) > 0) {
             FragColor = texture(skybox, v);
             return;
+        } else if (x.y > 0 != sign) {
+            if (r >= 3 && r <= 13) {
+                FragColor = vec4(1.0, r / 13, 0.0, 1.0);
+                return;
+            }
+            sign = !sign;
         }
 
         float h = r / 16;
