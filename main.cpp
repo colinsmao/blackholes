@@ -31,7 +31,7 @@ constexpr float DISK_OUTER = 13;
 constexpr float DISK_DELTA = PI / 2 - 0.08;
 
 // camera
-Camera camera(glm::vec3(0.0f, 5.0f, -OBSERVER_DIST), glm::vec3(0.0f, 1.0f, 0.0f), 90.0);
+Camera camera(glm::vec3(0.0f, 0.0f, -OBSERVER_DIST), glm::vec3(0.0f, 1.0f, 0.0f), 90.0);
 float lastX = (float)SCR_WIDTH / 2.0;
 float lastY = (float)SCR_HEIGHT / 2.0;
 bool firstMouse = true;
@@ -72,7 +72,7 @@ int trace(float& phi, const float u0, const float b, const float h2 = 0.005, con
     float disk_u_min = 1 / disk_max;
     int_phi -= PI;
     while (phi < phi_max) {
-        float u0 = u;
+        //float u0 = u;
         RK4(u, v, spherical_acc, h2);
         phi += 2 * h2;
 
@@ -332,22 +332,8 @@ int main() {
 
         // render
         // ------
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClearColor(0.0f, 0.2f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        // render the triangle - no need to rebind since we are only using one
-        // ourShader.use();
-
-        /*
-        glActiveTexture(GL_TEXTURE0);
-        // ResourceManager::GetTexture("background").Bind();
-        ResourceManager::GetCubeMap("skybox").Bind();
-
-        glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_SHORT, nullptr);
-
-        glBindVertexArray(0);
-         */
 
         // draw scene components without transparency
         glm::mat4 view = camera.GetViewMatrix();
