@@ -19,19 +19,21 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 void processInput(GLFWwindow *window);
 
-// constexpr float PI = 3.141592653589793;
-
 // settings
 constexpr unsigned int SCR_WIDTH = 900;
 constexpr unsigned int SCR_HEIGHT = 600;
 constexpr float VERTICAL_FOV = 0.5f * PI;
-constexpr float OBSERVER_DIST = 40.0f;
-constexpr float DISK_INNER = 3;
-constexpr float DISK_OUTER = 13;
-constexpr float DISK_DELTA = PI / 2 - 0.08;
+
+// geometry
+float DISK_INNER = 3;
+float DISK_OUTER = 13;
+glm::vec3 DISK_NORMAL = glm::normalize(glm::vec3(0.0f, 1.0f, -0.1f));
 
 // camera
-Camera camera(glm::vec3(0.0f, 0.0f, -OBSERVER_DIST), glm::vec3(0.0f, 1.0f, 0.0f), 90.0);
+glm::vec3 INIT_CAMERA_POS = glm::vec3(0.0f, 0.0f, -40.0f);
+Camera camera(INIT_CAMERA_POS,
+              glm::vec3(0.0f, 1.0f, 0.0f),
+              90.0f, glm::atan(INIT_CAMERA_POS.y/INIT_CAMERA_POS.z) * 180 / PI);
 float lastX = (float)SCR_WIDTH / 2.0;
 float lastY = (float)SCR_HEIGHT / 2.0;
 bool firstMouse = true;
@@ -152,13 +154,13 @@ int main() {
     glEnable(GL_DEPTH_TEST);
 
     // build and compile shaders
-    ResourceManager::LoadShader("shaders/bhshader.vert", "shaders/bhshader.frag", nullptr, "bhshader");
-    ResourceManager::GetShader("bhshader").Use();
-    glm::vec2 scale = glm::vec2(SCR_HEIGHT, SCR_WIDTH) / (float) SCR_WIDTH;
-    ResourceManager::GetShader("bhshader").SetVector2f("scale", scale);
-    ResourceManager::GetShader("bhshader").SetFloat("vertical_fov", VERTICAL_FOV);
-    ResourceManager::GetShader("bhshader").SetFloat("aspect_ratio", (float) SCR_WIDTH / SCR_HEIGHT);
-    ResourceManager::GetShader("bhshader").SetFloat("observer_distance", OBSERVER_DIST);
+//    ResourceManager::LoadShader("shaders/bhshader.vert", "shaders/bhshader.frag", nullptr, "bhshader");
+//    ResourceManager::GetShader("bhshader").Use();
+//    glm::vec2 scale = glm::vec2(SCR_HEIGHT, SCR_WIDTH) / (float) SCR_WIDTH;
+//    ResourceManager::GetShader("bhshader").SetVector2f("scale", scale);
+//    ResourceManager::GetShader("bhshader").SetFloat("vertical_fov", VERTICAL_FOV);
+//    ResourceManager::GetShader("bhshader").SetFloat("aspect_ratio", (float) SCR_WIDTH / SCR_HEIGHT);
+//    ResourceManager::GetShader("bhshader").SetFloat("observer_distance", OBSERVER_DIST);
 
     ResourceManager::LoadShader("shaders/eventhorizon.vert", "shaders/eventhorizon.frag", nullptr, "eventhorizon");
     ResourceManager::GetShader("eventhorizon").Use();
@@ -344,9 +346,8 @@ int main() {
         ResourceManager::GetShader("skybox").Use();
         ResourceManager::GetShader("skybox").SetMatrix4("view", glm::mat4(glm::mat3(view)));  // remove translation from the view matrix
         ResourceManager::GetShader("skybox").SetMatrix4("projection", projection);
-        ResourceManager::GetShader("skybox").SetFloat("fov", VERTICAL_FOV);
-        ResourceManager::GetShader("skybox").SetVector2f("scrSize", SCR_WIDTH, SCR_HEIGHT);
         ResourceManager::GetShader("skybox").SetVector3f("cameraPos", camera.Position);
+        ResourceManager::GetShader("skybox").SetVector3f("diskNormal", DISK_NORMAL);
         // skybox cube
         glBindVertexArray(skyboxVAO);
         glActiveTexture(GL_TEXTURE0);
